@@ -1,7 +1,7 @@
 # ai-ecommerce-platform
 Intelligent E-commerce portal with AI recommendation
 
-## Technology Stack
+## Technology Stack(For now)
 
 | Layer | Choice |
 |---|---|
