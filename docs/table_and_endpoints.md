@@ -1,4 +1,4 @@
-# Tables and Endpoints
+# Tables and Endpoints Plan (for now)
 
 ## Tables
 
