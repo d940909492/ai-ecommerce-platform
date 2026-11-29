@@ -26,3 +26,6 @@ Thumbs.db
 *.log
 pgdata/
 *.sqlite3
+
+# Others
+/docs/PROJECT_CONTEXT.md
