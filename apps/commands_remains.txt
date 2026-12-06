@@ -1,0 +1,10 @@
+docker compose -f infra/docker-compose.yml up -d
+docker compose -f infra/docker-compose.yml ps
+
+source .venv/Scripts/activate
+
+uvicorn main:app --reload
+
+alembic revision --autogenerate -m "something"
+
+alembic upgrade head
