@@ -1,6 +1,8 @@
+from datetime import datetime
 from decimal import Decimal
 from typing import Optional
-from pydantic import BaseModel
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 class ProductOut(BaseModel):
     id: int
@@ -38,3 +40,23 @@ class CategoryOut(BaseModel):
 class BrandOut(BaseModel):
     id: int
     name: str
+
+class RegisterIn(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+
+class LoginIn(BaseModel):
+    email: EmailStr
+    password: str
+
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    email: EmailStr
+    role: str
+    created_at: datetime

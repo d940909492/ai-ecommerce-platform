@@ -1,9 +1,11 @@
 docker compose -f infra/docker-compose.yml up -d
 docker compose -f infra/docker-compose.yml ps
 
+cd apps/api
 source .venv/Scripts/activate
 uvicorn main:app --reload
 
+cd apps/web
 npm run dev
 
 alembic revision --autogenerate -m "something"
