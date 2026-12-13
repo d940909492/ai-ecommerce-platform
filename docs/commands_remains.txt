@@ -9,5 +9,4 @@ cd apps/web
 npm run dev
 
 alembic revision --autogenerate -m "something"
-
 alembic upgrade head

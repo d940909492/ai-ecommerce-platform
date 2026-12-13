@@ -55,8 +55,33 @@ class TokenOut(BaseModel):
 
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-
     id: int
     email: EmailStr
     role: str
     created_at: datetime
+
+class CartItemIn(BaseModel):
+    variant_id: int
+    quantity: int = Field(1, ge=1, le=99)
+
+class CartItemUpdate(BaseModel):
+    quantity: int = Field(ge=1, le=99)
+
+class CartItemOut(BaseModel):
+    id: int
+    variant_id: int
+    product_id: int
+    name: str
+    color: Optional[str]
+    size: Optional[str]
+    unit_price: Decimal
+    quantity: int
+    line_total: Decimal
+    stock: int
+    issue: Optional[str]
+
+class CartOut(BaseModel):
+    items: list[CartItemOut]
+    item_count: int
+    subtotal: Decimal
+    has_issues: bool
