@@ -12,6 +12,7 @@ class ProductOut(BaseModel):
     category: str
     stock: int
     stock_status: str
+    default_variant_id: Optional[int] = None
 
 class ProductPage(BaseModel):
     items: list[ProductOut]

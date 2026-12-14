@@ -34,6 +34,20 @@ def stock_subquery():
     )
 
 
+def default_variant_subquery():
+    """Lowest-id variant that still has sellable stock, per product."""
+    return (
+        select(
+            ProductVariant.product_id.label("product_id"),
+            func.min(ProductVariant.id).label("variant_id"),
+        )
+        .join(Inventory, Inventory.variant_id == ProductVariant.id)
+        .where(Inventory.quantity_available - Inventory.quantity_reserved > 0)
+        .group_by(ProductVariant.product_id)
+        .subquery()
+    )
+
+
 @router.get("/products", response_model=ProductPage)
 def list_products(
     q: Optional[str] = None,
@@ -48,6 +62,7 @@ def list_products(
     db: Session = Depends(get_db),
 ):
     stock = stock_subquery()
+    dv = default_variant_subquery()
     stock_col = func.coalesce(stock.c.stock, 0)
 
     stmt = (
@@ -56,10 +71,12 @@ def list_products(
             Brand.name.label("brand_name"),
             Category.name.label("category_name"),
             stock_col.label("stock"),
+            dv.c.variant_id.label("default_variant_id"),
         )
         .join(Category, Category.id == Product.category_id)
         .outerjoin(Brand, Brand.id == Product.brand_id)
         .outerjoin(stock, stock.c.product_id == Product.id)
+        .outerjoin(dv, dv.c.product_id == Product.id)
         .where(Product.status == "active")
     )
 
@@ -98,6 +115,7 @@ def list_products(
             category=r.category_name,
             stock=int(r.stock),
             stock_status=stock_status(int(r.stock)),
+            default_variant_id=r.default_variant_id,
         )
         for r in rows
     ]
@@ -128,11 +146,13 @@ def get_product(product_id: int, db: Session = Depends(get_db)):
         for v, inv in rows
     ]
     total_stock = sum(v.stock for v in variants)
+    default_variant = next((v.id for v in variants if v.stock > 0), None)
     return ProductDetail(
         id=p.id, name=p.name, price=p.price,
         brand=brand.name if brand else None,
         category=category.name,
         stock=total_stock, stock_status=stock_status(total_stock),
+        default_variant_id=default_variant,
         description=p.description, attributes=p.attributes, variants=variants,
     )
 

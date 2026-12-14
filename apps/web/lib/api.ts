@@ -11,6 +11,7 @@ export type Product = {
   category: string;
   stock: number;
   stock_status: StockStatus;
+  default_variant_id: number | null;
 };
 
 export type ProductPage = {
