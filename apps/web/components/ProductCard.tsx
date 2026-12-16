@@ -1,55 +1,69 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import type { Product } from "../lib/api";
+import { money } from "../lib/cart";
+import { useAuth } from "./AuthProvider";
+import { useCart } from "./CartProvider";
 
-const TINTS = [
-  "bg-sky-100",
-  "bg-orange-100",
-  "bg-emerald-100",
-  "bg-violet-100",
-  "bg-amber-100",
-  "bg-rose-100",
-];
-
-function badgeFor(product: Product) {
-  if (product.stock_status === "sold_out") {
-    return { text: "Sold out", cls: "bg-zinc-800 text-white" };
-  }
-  if (product.stock_status === "low") {
-    return { text: `Only ${product.stock} left`, cls: "bg-amber-100 text-amber-800" };
-  }
-  return null;
+function stockNote(p: Product) {
+  if (p.stock_status === "sold_out") return { text: "Sold out", cls: "text-red-700" };
+  if (p.stock_status === "low") return { text: `Only ${p.stock} left`, cls: "text-amber-700" };
+  return { text: "In stock", cls: "text-muted" };
 }
 
 export default function ProductCard({ product }: { product: Product }) {
-  const badge = badgeFor(product);
-  const soldOut = product.stock_status === "sold_out";
+  const { user } = useAuth();
+  const { add } = useCart();
+  const router = useRouter();
+  const [state, setState] = useState<"idle" | "adding" | "added">("idle");
+  const [message, setMessage] = useState<string | null>(null);
+
+  const note = stockNote(product);
+  const unavailable = product.stock_status === "sold_out" || product.default_variant_id === null;
+
+  async function handleAdd() {
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+    if (product.default_variant_id === null) return;
+    setState("adding");
+    setMessage(null);
+    try {
+      await add(product.default_variant_id, 1);
+      setState("added");
+      setTimeout(() => setState("idle"), 1500);
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Could not add to cart");
+      setState("idle");
+    }
+  }
 
   return (
-    <article className={`flex flex-col gap-3 ${soldOut ? "opacity-60" : ""}`}>
-      <div className={`relative aspect-square rounded-2xl ${TINTS[product.id % TINTS.length]}`}>
-        {badge && (
-          <span
-            className={`absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-medium ${badge.cls}`}
-          >
-            {badge.text}
-          </span>
-        )}
+    <article
+      className={`flex flex-col gap-2 rounded border border-line p-4 ${
+        unavailable ? "opacity-70" : ""
+      }`}
+    >
+      <div className="h-32 rounded border border-dashed border-line bg-soft" />
+      <h3 className="font-heading text-base font-semibold">{product.name}</h3>
+      <p className="text-xs text-muted">
+        {product.category} · <span className={note.cls}>{note.text}</span>
+      </p>
+      <div className="mt-1 flex items-center justify-between border-t border-line pt-3">
+        <span className="font-mono text-sm font-medium">{money(product.price)}</span>
+        <button
+          type="button"
+          onClick={handleAdd}
+          disabled={unavailable || state === "adding"}
+          className="rounded border border-mid px-3 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {state === "adding" ? "Adding…" : state === "added" ? "Added ✓" : "Add to Cart"}
+        </button>
       </div>
-      <div className="flex flex-col gap-1">
-        <p className="text-xs text-zinc-500">{product.category}</p>
-        <h3 className="text-sm font-medium text-zinc-900">{product.name}</h3>
-        <div className="mt-1 flex items-center justify-between">
-          <span className="text-base font-semibold text-zinc-900">
-            ${Number(product.price).toFixed(2)}
-          </span>
-          <button
-            type="button"
-            disabled={soldOut}
-            className="rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white disabled:cursor-not-allowed disabled:bg-zinc-400"
-          >
-            Add to cart
-          </button>
-        </div>
-      </div>
+      {message && <p className="text-xs text-red-700">{message}</p>}
     </article>
   );
 }
