@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -8,6 +9,7 @@ import { useAuth } from "../../components/AuthProvider";
 export default function LoginPage() {
   const { login } = useAuth();
   const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -17,6 +19,7 @@ export default function LoginPage() {
     e.preventDefault();
     setError(null);
     setSubmitting(true);
+
     try {
       await login(email, password);
       router.push("/products");
@@ -28,9 +31,14 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md">
-      <h1 className="text-3xl font-semibold tracking-tight">Log in</h1>
-      <form onSubmit={handleSubmit} className="mt-8 ">
+    <main className="mx-auto mt-16 max-w-md rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm">
+
+      <h1 className="text-center text-3xl font-semibold tracking-tight text-zinc-900">
+        Log in
+      </h1>
+
+      <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+
         <input
           type="email"
           required
@@ -38,8 +46,9 @@ export default function LoginPage() {
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Email"
           autoComplete="email"
-          className="w-full rounded-lg border text-sm"
+          className="w-full rounded-lg border border-zinc-300 px-4 py-3 text-sm outline-none transition focus:border-zinc-900 focus:ring-2 focus:ring-zinc-200"
         />
+
         <input
           type="password"
           required
@@ -47,23 +56,37 @@ export default function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Password"
           autoComplete="current-password"
-          className="w-full rounded-lg border text-sm"
+          className="w-full rounded-lg border border-zinc-300 px-4 py-3 text-sm outline-none transition focus:border-zinc-900 focus:ring-2 focus:ring-zinc-200"
         />
-        {error && <p className="rounded-lg bg-red-50 text-sm text-red-700">{error}</p>}
+
+        {error && (
+          <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-lg text-sm font-medium text-white disabled:opacity-50"
+          className="w-full rounded-lg bg-zinc-900 py-3 text-sm font-semibold text-white transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {submitting ? "Logging in…" : "Log in"}
+          {submitting ? "Logging in..." : "Log in"}
         </button>
+
       </form>
-      <p className="mt-6 text-sm text-zinc-500">
-        No account yet?{" "}
-        <Link href="/register" className="font-mediumunderline">
-          Sign up
-        </Link>
-      </p>
+
+      <div className="mt-6 border-t border-zinc-200 pt-6 text-center">
+        <p className="text-sm text-zinc-500">
+          No account yet?{" "}
+          <Link
+            href="/register"
+            className="font-semibold text-blue-600 underline underline-offset-4 transition hover:text-blue-800"
+          >
+            Sign up
+          </Link>
+        </p>
+      </div>
+
     </main>
   );
 }
