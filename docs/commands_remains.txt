@@ -8,5 +8,6 @@ uvicorn main:app --reload
 cd apps/web
 npm run dev
 
+cd apps/api
 alembic revision --autogenerate -m "something"
 alembic upgrade head

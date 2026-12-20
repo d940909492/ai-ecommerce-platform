@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import account, auth, cart, catalog
+from app.routers import account, addresses, auth, cart, catalog, checkout
 
 app = FastAPI(title="Shop API")
 
@@ -17,6 +17,8 @@ app.include_router(catalog.router)
 app.include_router(auth.router)
 app.include_router(account.router)
 app.include_router(cart.router)
+app.include_router(addresses.router)
+app.include_router(checkout.router)
 
 @app.get("/health")
 def health():
